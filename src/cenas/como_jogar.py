@@ -7,14 +7,14 @@ from src.gerador_comida import LISTA_JUNK, LISTA_SAUDAVEL
 from src.texto import escrever
 
 REGRAS = [
-    "A/D ou setas: andar     ESPAÇO/W: pular     J/Z/F: garfo     ESC: pausar",
+    "A/D: andar   ESPAÇO/W: pular   Z/C: faca esquerda/direita   X: faca pra cima   ESC: pausar",
     "",
     "Comida que encosta em você é comida!",
     "Saudável dá pontos (pegue várias seguidas para combo).",
     "Junk engorda (Normal > Gordo A > B > C): fica mais lento e pula menos.",
-    "Comer junk gordo C é fim de jogo — mas dá para rebater junk com o garfo!",
+    "Comer junk gordo C é fim de jogo — mas dá para rebater junk com a faca!",
     "Junk que vem pelos lados: pule ou rebata.",
-    "Inimigos te perseguem e chefes atiram junk: use o garfo.",
+    "Inimigos te perseguem e chefes atiram junk: use a faca.",
     "Rebata junk de volta no chefe para machucá-lo.",
 ]
 
@@ -39,7 +39,7 @@ class ComoJogarCena(Cena):
         for titulo, lista, x in (("Saudáveis", LISTA_SAUDAVEL, 80), ("Junk", LISTA_JUNK, 660)):
             escrever(tela, self.fonte, titulo, (x, y), (255, 220, 120))
             for i, (nome, sprite, _) in enumerate(lista):
-                cx, cy = x + (i // 6) * 260, y + 40 + (i % 6) * 34
+                cx, cy = x + (i // 7) * 260, y + 40 + (i % 7) * 34
                 tela.blit(sprite_comida(sprite, 32), (cx, cy - 4))
                 escrever(tela, self.fonte, nome, (cx + 40, cy))
         escrever(tela, self.fonte, "Qualquer tecla para voltar", (config.LARGURA // 2, config.ALTURA - 30),

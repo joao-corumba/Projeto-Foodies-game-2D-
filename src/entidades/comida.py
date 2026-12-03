@@ -1,34 +1,47 @@
 from abc import ABC, abstractmethod
+from functools import cache
 
 import pygame
 
 import config
-from src.entidades.character_body import CharacterBody
-
-_cache_sprites = {}
+from src.entidades.corpo import Corpo
 
 
+@cache
 def sprite_comida(nome_arquivo, tamanho=config.TAMANHO_COMIDA):
-    chave = (nome_arquivo, tamanho)
-    if chave not in _cache_sprites:
-        img = pygame.image.load(config.SPRITES / "comidas" / f"{nome_arquivo}.png").convert_alpha()
-        _cache_sprites[chave] = pygame.transform.scale(img, (tamanho, tamanho))
-    return _cache_sprites[chave]
+    img = pygame.image.load(config.SPRITES / "comidas" / f"{nome_arquivo}.png").convert_alpha()
+    return pygame.transform.scale(img, (tamanho, tamanho))
 
 
-class Comida(CharacterBody, ABC):
+@cache
+def sprite_realcado(nome_arquivo, cor):
+    sprite = sprite_comida(nome_arquivo)
+    margem = config.MARGEM_REALCE
+    lado = sprite.get_width() + 2 * margem
+    img = pygame.Surface((lado, lado), pygame.SRCALPHA)
+    centro = lado // 2
+    for raio in range(centro, centro - margem - 8, -2):
+        alfa = int(70 * (1 - (raio - (centro - margem - 8)) / (margem + 8)))
+        pygame.draw.circle(img, (*cor, alfa), (centro, centro), raio)
+    contorno = pygame.mask.from_surface(sprite).outline()
+    for dx, dy in ((-2, 0), (2, 0), (0, -2), (0, 2)):
+        pygame.draw.polygon(img, config.BRANCO, [(x + margem + dx, y + margem + dy) for x, y in contorno])
+    img.blit(sprite, (margem, margem))
+    return img
+
+
+class Comida(Corpo, ABC):
     cor_mensagem = config.BRANCO
+    cor_realce = config.BRANCO
     rebatida = False
 
-    def __init__(self, nome, visual, mensagem, posicao, vel, tamanho=config.TAMANHO_COMIDA):
-        super().__init__(posicao, (tamanho, tamanho))
+    def __init__(self, nome, sprite, mensagem, posicao, vel):
+        super().__init__(posicao, (config.TAMANHO_COMIDA, config.TAMANHO_COMIDA))
         self.nome = nome
         self.mensagem = mensagem
         self.vel = pygame.Vector2(vel)
-        if isinstance(visual, str):
-            self.image = sprite_comida(visual, tamanho).copy()
-        else:
-            pygame.draw.circle(self.image, visual, (tamanho // 2, tamanho // 2), tamanho // 2)
+        self.image = sprite_realcado(sprite, self.cor_realce).copy()
+        self.rect = self.image.get_rect(center=self.posicao)
 
     @abstractmethod
     def ao_comer(self, jogador, pontuacao):
@@ -46,6 +59,7 @@ class Comida(CharacterBody, ABC):
 
 class ComidaSaudavel(Comida):
     cor_mensagem = config.VERDE
+    cor_realce = config.REALCE_SAUDAVEL
 
     def ao_comer(self, jogador, pontuacao):
         pontuacao.ganhar_pontos(config.PONTOS_SAUDAVEL, combo=True)
@@ -54,6 +68,7 @@ class ComidaSaudavel(Comida):
 
 class ComidaJunk(Comida):
     cor_mensagem = config.VERMELHO
+    cor_realce = config.REALCE_JUNK
     dano = config.DANO_JUNK
 
     def pode_ser_rebatida(self):
@@ -77,4 +92,6 @@ class ComidaJunk(Comida):
 
 
 class ComidaJunkAgressiva(ComidaJunk):
-    pass
+    def __init__(self, nome, sprite, mensagem, lado, velocidade):
+        x = -30 if lado > 0 else config.LARGURA + 30
+        super().__init__(nome, sprite, mensagem, (x, config.CHAO_Y - config.TAMANHO_COMIDA // 2), (velocidade * lado, 0))

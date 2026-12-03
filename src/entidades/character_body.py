@@ -1,17 +1,11 @@
-import pygame
-
-import config
+from src.entidades.corpo import Corpo
 
 
-class CharacterBody(pygame.sprite.Sprite):
+class CharacterBody(Corpo):
     def __init__(self, posicao, tamanho, cor=(0, 0, 0, 0), vida=1, velocidade=0):
-        super().__init__()
+        super().__init__(posicao, tamanho, cor)
         self.vida = self.vida_maxima = vida
         self.velocidade = velocidade
-        self.posicao = pygame.Vector2(posicao)
-        self.image = pygame.Surface(tamanho, pygame.SRCALPHA)
-        self.image.fill(cor)
-        self.rect = self.image.get_rect(center=self.posicao)
 
     @property
     def vivo(self):
@@ -24,10 +18,3 @@ class CharacterBody(pygame.sprite.Sprite):
 
     def ao_morrer(self):
         self.kill()
-
-    def sincronizar_rect(self):
-        self.rect.center = round(self.posicao.x), round(self.posicao.y)
-
-    def fora_da_tela(self, margem=120):
-        return not self.rect.colliderect(pygame.Rect(-margem, -margem, config.LARGURA + 2 * margem,
-                                                     config.ALTURA + 2 * margem))

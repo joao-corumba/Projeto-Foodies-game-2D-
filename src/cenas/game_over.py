@@ -19,13 +19,12 @@ class GameOverCena(Cena):
                 self.trocar_para("menu")
 
     def desenhar(self, tela):
-        tela.fill((50, 20, 30))
-        d = self.gerenciador.dados
+        tela.fill(config.PRETO)
+        r = self.gerenciador.resultado
         x = config.LARGURA // 2
-        escrever(tela, self.fonte_grande, "FIM DE JOGO", (x, 200), (255, 120, 120), centro=True)
-        linhas = [(f"Pontuação: {d.get('pontuacao', 0)}", config.BRANCO),
-                  (f"Recorde: {d.get('recorde', 0)}", config.BRANCO)]
-        if d.get("novo_recorde"):
+        escrever(tela, self.fonte_grande, "FIM DE JOGO", (x, 200), (230, 60, 60), centro=True)
+        linhas = [(f"Pontuação: {r.pontuacao}", config.BRANCO), (f"Recorde: {r.recorde}", config.BRANCO)]
+        if r.novo_recorde:
             linhas.append(("NOVO RECORDE!", (255, 220, 80)))
         linhas.append(("ENTER jogar de novo  |  ESC menu", (200, 200, 200)))
         for i, (texto, cor) in enumerate(linhas):

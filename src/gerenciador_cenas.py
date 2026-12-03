@@ -1,6 +1,7 @@
 import pygame
 
 import config
+from src.pontuacao import ResultadoPartida
 
 
 class GerenciadorCenas:
@@ -8,7 +9,7 @@ class GerenciadorCenas:
         self.tela = tela
         self.relogio = pygame.time.Clock()
         self.rodando = True
-        self.dados = {}
+        self.resultado = ResultadoPartida()
         self._cenas = {}
         self._cena_atual = None
         self._proxima = cena_inicial
